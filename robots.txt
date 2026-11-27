@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vainqueuragency.com/sitemap.xml
