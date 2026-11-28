@@ -21,8 +21,48 @@
 
   <link rel="preload" href="assets/fonts/interdisplay-400.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/tokens.css?v=20261128c">
+  <link rel="stylesheet" href="css/main.css?v=20261128c">
+  <style id="inline-new">
+/* Co-founder: mirrored story */
+.story--co .story__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.story--co .story__photo img { object-position: 45% 62%; }
+.duo { margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.duo div { padding: 18px 20px; border-radius: var(--radius-lg); background: var(--panel); }
+.duo dt { font: 400 clamp(20px, 1.8vw, 26px)/1.15 var(--ff-display); letter-spacing: -0.02em; color: var(--ink); }
+.duo dd { margin-top: 6px; font-size: 14px; color: var(--grey); }
+@media (max-width: 1000px) {
+  .story--co .story__grid { grid-template-columns: minmax(0, 1fr); }
+  .story--co .story__photo { order: -1; }
+}
+@media (max-width: 420px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+
+.duo__wa { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #25D366; color: #fff; font: 500 14px/1 var(--ff); white-space: nowrap; transition: transform var(--d2) var(--ease), background-color var(--d1); }
+.duo__wa:hover { background: #1EBE5A; transform: translateY(-2px); }
+/* =========================================================================
+   REELS (vertical videos)
+   ========================================================================= */
+.reels { padding: 0 var(--gutter) var(--section); }
+.reels__lead { max-width: 460px; color: var(--grey); }
+.reels__row { display: flex; justify-content: center; gap: clamp(16px, 3vw, 40px); }
+.reel { flex: 0 1 340px; min-width: 0; }
+.reel__frame { position: relative; aspect-ratio: 9 / 16; border-radius: 28px; overflow: hidden; background: #111; box-shadow: 0 0 0 6px var(--panel), 0 30px 60px -30px rgba(0,0,0,.45); }
+.reel__video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reel__sound { position: absolute; right: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 500 12px/1 var(--ff); }
+.reel__icon { width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z'/%3E%3C/svg%3E"); }
+.reel.is-sound .reel__icon { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z'/%3E%3C/svg%3E"); }
+.reel.is-sound .reel__label { display: none; }
+.reel__play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.92); transition: opacity var(--d2), transform var(--d2) var(--ease); }
+.reel__play i { width: 0; height: 0; margin-left: 5px; border-left: 18px solid #111; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+.reel.is-playing .reel__play { opacity: 0; transform: scale(.8); pointer-events: none; }
+.reel figcaption { margin-top: 18px; display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.reel figcaption strong { font: 400 20px/1.2 var(--ff-display); letter-spacing: -0.015em; }
+.reel figcaption span { font-size: 14px; color: var(--grey); }
+@media (max-width: 640px) {
+  .reels__row { flex-direction: column; align-items: center; gap: 40px; }
+  .reel { flex: none; width: min(100%, 340px); }
+}
+  </style>
 
   <script>
     (function (r) {
@@ -50,7 +90,7 @@
     "sameAs": ["https://www.instagram.com/vainqueur_agency/"]
   }
   </script>
-  <script src="js/main.js" defer></script>
+  <script src="js/main.js?v=20261128c" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -582,7 +622,7 @@
       <div class="reels__row">
         <figure class="reel" data-reveal>
           <div class="reel__frame">
-            <video class="reel__video" src="assets/video/reel-logo-story.mp4" poster="assets/video/reel-logo-story.webp" playsinline loop preload="metadata" data-reel aria-label="The story behind the Vainqueur logo"></video>
+            <video class="reel__video" width="360" height="640" style="max-width:100%;height:auto" src="assets/video/reel-logo-story.mp4" poster="assets/video/reel-logo-story.webp" playsinline loop preload="metadata" data-reel aria-label="The story behind the Vainqueur logo"></video>
             <button class="reel__sound" type="button" aria-label="Turn sound on" data-reel-sound><span class="reel__icon" aria-hidden="true"></span><span class="reel__label">Tap for sound</span></button>
             <button class="reel__play" type="button" aria-label="Play video" data-reel-play><i></i></button>
           </div>
@@ -590,7 +630,7 @@
         </figure>
         <figure class="reel" data-reveal>
           <div class="reel__frame">
-            <video class="reel__video" src="assets/video/reel-hoshiarpur.mp4" poster="assets/video/reel-hoshiarpur.webp" playsinline loop preload="metadata" data-reel aria-label="Building Vainqueur in public from Hoshiarpur, Punjab"></video>
+            <video class="reel__video" width="360" height="640" style="max-width:100%;height:auto" src="assets/video/reel-hoshiarpur.mp4" poster="assets/video/reel-hoshiarpur.webp" playsinline loop preload="metadata" data-reel aria-label="Building Vainqueur in public from Hoshiarpur, Punjab"></video>
             <button class="reel__sound" type="button" aria-label="Turn sound on" data-reel-sound><span class="reel__icon" aria-hidden="true"></span><span class="reel__label">Tap for sound</span></button>
             <button class="reel__play" type="button" aria-label="Play video" data-reel-play><i></i></button>
           </div>
