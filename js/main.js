@@ -3,7 +3,7 @@
    ========================================================================= */
 
 /* ---- SETTINGS: paste your old animated site's address here ---- */
-const OLD_SITE_URL = 'https://vainqueur-website-2-47yqv90dw-akxshhans-projects.vercel.app/';
+const OLD_SITE_URL = 'https://vainqueur-website-2.vercel.app/';
 const WHATSAPP_NUMBER = '916284265597';
 
 (() => {
@@ -43,16 +43,22 @@ const WHATSAPP_NUMBER = '916284265597';
       musicBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
       label.textContent = on ? 'Sound on' : 'Sound off';
     };
+    let fadeId = 0;
     const fadeTo = (target, ms, done) => {
+      const id = ++fadeId; // a newer fade cancels older ones
       const start = audio.volume, t0 = performance.now();
       const step = (now) => {
+        if (id !== fadeId) return;
         const p = Math.min(1, (now - t0) / ms);
-        audio.volume = start + (target - start) * p;
+        audio.volume = Math.min(1, Math.max(0, start + (target - start) * p));
         if (p < 1) requestAnimationFrame(step); else if (done) done();
       };
       requestAnimationFrame(step);
     };
-    const play = () => audio.play().then(() => { setUI(true); fadeTo(0.55, 1500); return true; }).catch(() => false);
+    const play = () => {
+      if (audio.dataset.ducked) return Promise.resolve(false); // a reel is playing with sound
+      return audio.play().then(() => { setUI(true); fadeTo(0.55, 1500); return true; }).catch(() => false);
+    };
     const pause = () => fadeTo(0, 400, () => { audio.pause(); });
     const unlockEvents = ['pointerdown', 'keydown', 'touchstart'];
     const onFirstInteraction = (e) => {
@@ -63,6 +69,16 @@ const WHATSAPP_NUMBER = '916284265597';
     if (wantsMusic) {
       play().then((ok) => { if (!ok) unlockEvents.forEach((ev) => window.addEventListener(ev, onFirstInteraction, true)); });
     }
+    // Lets the reels pause the site music while a video plays with sound.
+    window.vqMusic = {
+      duck() {
+        if (!wantsMusic) return;
+        audio.dataset.ducked = '1';
+        if (!audio.paused) fadeTo(0, 300, () => { if (audio.dataset.ducked) audio.pause(); });
+      },
+      restore() { if (audio.dataset.ducked === '1') { delete audio.dataset.ducked; if (wantsMusic) play(); } },
+      isOn() { return wantsMusic; },
+    };
     musicBtn.addEventListener('click', () => {
       if (audio.paused) {
         wantsMusic = true; play();
@@ -73,7 +89,70 @@ const WHATSAPP_NUMBER = '916284265597';
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && !audio.paused) audio.pause();
-      else if (!document.hidden && wantsMusic && musicBtn.classList.contains('is-playing')) audio.play().catch(() => {});
+      else if (!document.hidden && wantsMusic && musicBtn.classList.contains('is-playing') && !audio.dataset.ducked) audio.play().catch(() => {});
+    });
+  }
+
+  /* ---------------- Reels: play with sound in view, pause site music ---------------- */
+  const reels = $$('[data-reel]');
+  if (reels.length) {
+    let userInteracted = false;
+    ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { userInteracted = true; }, { once: true, capture: true }));
+    let active = null;
+    const wrapOf = (v) => v.closest('.reel');
+    const setSoundUI = (v) => {
+      const on = !v.muted;
+      wrapOf(v).classList.toggle('is-sound', on);
+      const b = $('[data-reel-sound]', wrapOf(v));
+      b.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+    };
+    const start = (v) => {
+      if (active && active !== v) stop(active, false);
+      active = v;
+      v.muted = false;
+      const go = () => v.play().then(() => {
+        wrapOf(v).classList.add('is-playing');
+        if (!v.muted && window.vqMusic) window.vqMusic.duck();
+        setSoundUI(v);
+      });
+      go().catch(() => { // sound blocked: play silently, visitor can tap for sound
+        v.muted = true;
+        go().catch(() => {});
+      });
+    };
+    const stop = (v, resumeMusic = true) => {
+      v.pause();
+      wrapOf(v).classList.remove('is-playing');
+      if (active === v) {
+        active = null;
+        if (resumeMusic && window.vqMusic) window.vqMusic.restore();
+      }
+    };
+    const visible = new Map();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const v = en.target;
+        const inView = en.isIntersecting && en.intersectionRatio >= 0.6;
+        visible.set(v, inView);
+        if (inView) { if (!active) start(v); }
+        else if (active === v) {
+          stop(v, false);
+          const next = reels.find((r) => visible.get(r));
+          if (next) start(next); else if (window.vqMusic) window.vqMusic.restore();
+        } else if (!v.paused) stop(v, false);
+      });
+    }, { threshold: [0, 0.6, 1] });
+    reels.forEach((v) => {
+      io.observe(v);
+      const wrap = wrapOf(v);
+      $('[data-reel-sound]', wrap).addEventListener('click', () => {
+        v.muted = !v.muted;
+        if (v.paused) start(v); else if (!v.muted && window.vqMusic) window.vqMusic.duck();
+        if (v.muted && window.vqMusic) window.vqMusic.restore();
+        setSoundUI(v);
+      });
+      $('[data-reel-play]', wrap).addEventListener('click', () => start(v));
+      v.addEventListener('click', () => { if (v.paused) start(v); else stop(v); });
     });
   }
 
@@ -103,6 +182,9 @@ const WHATSAPP_NUMBER = '916284265597';
   const finishLoad = () => {
     if (root.classList.contains('is-loaded')) return;
     root.classList.add('is-loaded');
+    // After the headline has risen in, stop clipping it so no letter can ever be cut.
+    const ht = document.querySelector('.hero__title');
+    if (ht) setTimeout(() => ht.classList.add('is-done'), 1700);
     if (loader) {
       loader.classList.add('is-done');
       setTimeout(() => loader.remove(), 1000);
@@ -348,7 +430,7 @@ const WHATSAPP_NUMBER = '916284265597';
     lastY = y;
 
     // hero: image drifts, content lifts and fades
-    if (hero && heroTitle && y < hero.offsetHeight) {
+    if (hero && heroTitle && finePointer && y < hero.offsetHeight) {
       const p = y / hero.offsetHeight;
       heroTitle.style.transform = `translate3d(0, ${p * -60}px, 0)`;
       heroTitle.style.opacity = String(1 - p * 0.9);
