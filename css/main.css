@@ -675,3 +675,9 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   .reels__row { flex-direction: column; align-items: center; gap: 40px; }
   .reel { flex: none; width: min(100%, 340px); }
 }
+
+/* Trusted-by strip: keeps moving on phones too */
+.clients__track { animation-duration: 81s; }
+@media (hover: none) { .clients:hover .clients__track { animation-play-state: running; } .clients:active .clients__track { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .clients__track { animation-duration: 110s !important; animation-iteration-count: infinite !important; } }
+@media (min-width: 520px) and (max-width: 1180px) { .card-wrap--last { grid-column: span 2; } .card-wrap--last .card__box { aspect-ratio: 21 / 9; } .card-wrap--last .card__box img:not(.card__photo) { object-fit: contain; } }
