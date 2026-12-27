@@ -677,7 +677,9 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 }
 
 /* Trusted-by strip: keeps moving on phones too */
-.clients__track { animation-duration: 81s; }
+.clients__track { animation-duration: 87s; }
 @media (hover: none) { .clients:hover .clients__track { animation-play-state: running; } .clients:active .clients__track { animation-play-state: paused; } }
-@media (prefers-reduced-motion: reduce) { .clients__track { animation-duration: 110s !important; animation-iteration-count: infinite !important; } }
+@media (prefers-reduced-motion: reduce) { .clients__track { animation-duration: 118s !important; animation-iteration-count: infinite !important; } }
+
 @media (min-width: 520px) and (max-width: 1180px) { .card-wrap--last { grid-column: span 2; } .card-wrap--last .card__box { aspect-ratio: 21 / 9; } .card-wrap--last .card__box img:not(.card__photo) { object-fit: contain; } }
+@media (min-width: 1181px) { .card-wrap--last { grid-column: span 3; } .card-wrap--last .card__box { aspect-ratio: 32 / 9; } .card-wrap--last .card__box img:not(.card__photo) { object-fit: contain; } }
